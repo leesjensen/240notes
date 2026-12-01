@@ -10,7 +10,7 @@ public class SymmetricKeyExample {
     private static final int GCM_IV_LENGTH = 12;       // bytes
     private static final int GCM_TAG_LENGTH = 128;     // bits
 
-    public static void main(String[] args) throws Exception {
+    static void main() throws Exception {
         SecretKey key = createKey();
         byte[] iv = createInitializationVector();
 
