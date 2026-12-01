@@ -1,50 +1,54 @@
 package security;
 
 import javax.crypto.*;
-import javax.crypto.spec.IvParameterSpec;
-import java.security.SecureRandom;
+import javax.crypto.spec.GCMParameterSpec;
 import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.security.SecureRandom;
 
 public class SymmetricKeyExample {
+    private static final int GCM_IV_LENGTH = 12;       // bytes
+    private static final int GCM_TAG_LENGTH = 128;     // bits
+
     public static void main(String[] args) throws Exception {
-        SecretKey key = createAesKey();
-        IvParameterSpec initVector = createAesInitVector();
+        SecretKey key = createKey();
+        byte[] iv = createInitializationVector();
 
-        var secretMessage = "toomanysecrets";
+        String secretMessage = "toomanysecrets";
 
-        var plainTextIn = new ByteArrayInputStream(secretMessage.getBytes());
+        var plainTextIn = new ByteArrayInputStream(secretMessage.getBytes(StandardCharsets.UTF_8));
         var cipherTextOut = new ByteArrayOutputStream();
-        runAes(Cipher.ENCRYPT_MODE, plainTextIn, cipherTextOut, key, initVector);
+        runEncryption(Cipher.ENCRYPT_MODE, plainTextIn, cipherTextOut, key, iv);
 
         var cipherTextIn = new ByteArrayInputStream(cipherTextOut.toByteArray());
         var plainTextOut = new ByteArrayOutputStream();
-        runAes(Cipher.DECRYPT_MODE, cipherTextIn, plainTextOut, key, initVector);
+        runEncryption(Cipher.DECRYPT_MODE, cipherTextIn, plainTextOut, key, iv);
 
-        System.out.printf("%s == %s%n", secretMessage, plainTextOut);
+        String decryptedMessage = plainTextOut.toString(StandardCharsets.UTF_8);
+
+        System.out.printf("%s == %s%n", secretMessage, decryptedMessage);
     }
 
-    static SecretKey createAesKey() throws Exception {
+    static SecretKey createKey() throws Exception {
         KeyGenerator keyGen = KeyGenerator.getInstance("AES");
         keyGen.init(256);
         return keyGen.generateKey();
     }
 
-    static IvParameterSpec createAesInitVector() {
-        var ivBytes = new byte[16];
-        new SecureRandom().nextBytes(ivBytes);
-        return new IvParameterSpec(ivBytes);
+    static byte[] createInitializationVector() {
+        byte[] iv = new byte[GCM_IV_LENGTH];
+        new SecureRandom().nextBytes(iv);
+        return iv;
     }
 
-    static void runAes(int cipherMode, InputStream in, OutputStream out, SecretKey key, IvParameterSpec initVector) throws Exception {
-        Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
-        cipher.init(cipherMode, key, initVector);
+    static void runEncryption(int cipherMode, InputStream in, OutputStream out, SecretKey key, byte[] iv
+    ) throws Exception {
+        Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+        GCMParameterSpec parameters = new GCMParameterSpec(GCM_TAG_LENGTH, iv);
+        cipher.init(cipherMode, key, parameters);
 
-        byte[] inputBytes = new byte[64];
-        int bytesRead;
-        while ((bytesRead = in.read(inputBytes)) != -1) {
-            out.write(cipher.update(inputBytes, 0, bytesRead));
-        }
-
-        out.write(cipher.doFinal());
+        byte[] input = in.readAllBytes();
+        byte[] output = cipher.doFinal(input);
+        out.write(output);
     }
 }
