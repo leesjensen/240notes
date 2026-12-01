@@ -3,8 +3,8 @@ package concurrency;
 import io.javalin.Javalin;
 
 
-//    while true; do curl localhost:8080/add/1; print "\n"; done &
-//    while true; do curl localhost:8080/add/-1; print "\n"; done &
+//    while true; do curl localhost:8080/add/1; printf "\n"; done &
+//    while true; do curl localhost:8080/add/-1; printf "\n"; done &
 //    wait
 
 public class MultithreadedServerExample {

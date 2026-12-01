@@ -5,8 +5,8 @@ import io.javalin.Javalin;
 import java.util.concurrent.atomic.AtomicInteger;
 
 
-//    while true; do curl localhost:8080/add/1; print "\n"; done &
-//    while true; do curl localhost:8080/add/-1; print "\n"; done &
+//    while true; do curl localhost:8080/add/1; printf "\n"; done &
+//    while true; do curl localhost:8080/add/-1; printf "\n"; done &
 //    wait
 
 public class AtomicServerExample {

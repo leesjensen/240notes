@@ -5,7 +5,7 @@ import java.util.ArrayList;
 public class PizzaSyncExample {
     final static ArrayList<String> orders = new ArrayList<>();
 
-    public static void main(String[] args) throws Exception {
+    static void main() throws Exception {
         new Thread(() -> takeOrders()).start();
 
         for (var i = 0; i < 10; i++) {
